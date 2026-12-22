@@ -1,0 +1,17 @@
+plugins { id 'application' }
+dependencies { implementation project(':jopt-runtime'); compileOnly project(':jopt-annotations') }
+application { mainClass = 'io.github.lemadane.jopt.examples.Example' }
+
+configurations { joptTool }
+dependencies { joptTool project(':jopt-compiler') }
+tasks.register('joptAnalyze', JavaCompile) {
+    description = 'Analyze the runnable example without changing its compiled behavior'
+    source sourceSets.main.allJava
+    classpath = sourceSets.main.compileClasspath
+    javaCompiler = tasks.named('compileJava').flatMap { it.javaCompiler }
+    destinationDirectory = layout.buildDirectory.dir('jopt-analysis')
+    options.annotationProcessorPath = configurations.joptTool
+    def reports = layout.buildDirectory.dir('reports/jopt').get().asFile
+    outputs.dir reports
+    options.compilerArgs += ["-Xplugin:JOpt mode=ANALYZE json=${reports}/analysis.json sarif=${reports}/analysis.sarif summary=${reports}/summary.txt".toString()]
+}

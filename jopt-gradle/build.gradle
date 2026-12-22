@@ -1,0 +1,10 @@
+plugins { id 'java-gradle-plugin' }
+dependencies { testImplementation gradleTestKit() }
+gradlePlugin {
+    plugins { jopt { id = 'io.github.lemadane.jopt'; implementationClass = 'io.github.lemadane.jopt.gradle.JOptPlugin'; displayName = 'JOpt'; description = 'Conservative Java optimization and diagnostics' } }
+}
+
+tasks.named('processResources') {
+    inputs.property('toolVersion', project.version)
+    filesMatching('jopt-tool-version.properties') { expand(toolVersion: project.version) }
+}

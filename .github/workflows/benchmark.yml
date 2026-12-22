@@ -1,0 +1,20 @@
+name: Manual benchmarks
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: mkdir -p docs/benchmarks
+      - run: ./gradlew joptBenchmark '-PjmhArgs=.* -f 2 -wi 3 -i 5 -w 1s -r 1s -prof gc -rf json -rff ../docs/benchmarks/g1.json'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jmh-results
+          path: docs/benchmarks/*.json

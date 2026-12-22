@@ -1,0 +1,41 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: ['21', '25']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            ${{ matrix.java }}
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew build -PjavaVersion=${{ matrix.java }} --no-daemon
+      - if: matrix.java == '21'
+        run: ./gradlew -PexperimentalVector :jopt-vector:build --no-daemon
+      - if: matrix.java == '21'
+        run: python3 scripts/integration-test.py
+      - if: matrix.java == '21'
+        run: |
+          ./gradlew :jopt-annotations:publishToMavenLocal :jopt-core:publishToMavenLocal :jopt-compiler:publishToMavenLocal :jopt-optimizer:publishToMavenLocal
+          mvn -B -f integration-tests/maven/pom.xml clean verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-java-${{ matrix.java }}
+          path: |
+            **/build/reports/
+            integration-tests/maven/target/surefire-reports/
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4

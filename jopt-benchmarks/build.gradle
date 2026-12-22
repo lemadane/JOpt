@@ -1,0 +1,37 @@
+dependencies {
+    implementation project(':jopt-runtime')
+    implementation 'org.openjdk.jmh:jmh-core:1.37'
+    annotationProcessor 'org.openjdk.jmh:jmh-generator-annprocess:1.37'
+}
+tasks.register('jmh', JavaExec) {
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.openjdk.jmh.Main'
+    jvmArgs '-Xms256m', '-Xmx256m'
+    if (providers.gradleProperty('zgc').isPresent()) jvmArgs '-XX:+UseZGC', '-XX:+ZGenerational'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    args '-foe', 'true'
+    args providers.gradleProperty('jmhArgs').getOrElse('.* -f 2 -wi 3 -i 5 -w 1s -r 1s -prof gc').split(' ').toList()
+}
+
+configurations { compilerTool; optimizerTool }
+dependencies { compilerTool project(':jopt-compiler'); optimizerTool project(':jopt-optimizer') }
+sourceSets { baseline; analyzed; safe }
+['analyzed', 'safe'].each { variant ->
+    tasks.named(sourceSets[variant].compileJavaTaskName, JavaCompile) {
+        options.annotationProcessorPath = configurations.compilerTool
+        options.compilerArgs += ["-Xplugin:JOpt mode=${variant == 'safe' ? 'SAFE' : 'ANALYZE'}".toString()]
+    }
+}
+def safeOutput = layout.buildDirectory.dir('safe-optimized')
+def safeTransform = tasks.register('transformBenchmark', JavaExec) {
+    dependsOn tasks.named('compileSafeJava')
+    classpath = configurations.optimizerTool
+    mainClass = 'io.github.lemadane.jopt.optimizer.OptimizerCli'
+    inputs.dir(tasks.named('compileSafeJava').flatMap { it.destinationDirectory })
+    outputs.dir(safeOutput)
+    doFirst { delete safeOutput; args = [tasks.named('compileSafeJava').get().destinationDirectory.get().asFile.toString(), safeOutput.get().asFile.toString(), 'SAFE'] }
+}
+sourceSets.main.compileClasspath += sourceSets.baseline.output + sourceSets.analyzed.output + files(safeOutput).builtBy(safeTransform)
+sourceSets.main.runtimeClasspath += sourceSets.baseline.output + sourceSets.analyzed.output + files(safeOutput).builtBy(safeTransform)
+tasks.named('jmh') { dependsOn safeTransform }

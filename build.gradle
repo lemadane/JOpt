@@ -1,0 +1,60 @@
+plugins { id 'base' }
+allprojects {
+    group = 'io.github.lemadane'
+    version = '0.1.0-SNAPSHOT'
+    repositories { mavenCentral() }
+}
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'maven-publish'
+    apply plugin: 'signing'
+    java {
+        toolchain { languageVersion = JavaLanguageVersion.of(providers.gradleProperty('javaVersion').getOrElse('21')) }
+        withSourcesJar()
+        withJavadocJar()
+    }
+    tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }
+    tasks.withType(Test).configureEach { useJUnitPlatform(); maxHeapSize = '512m' }
+    tasks.withType(Javadoc).configureEach { options.addStringOption('Xdoclint:none', '-quiet') }
+    tasks.withType(AbstractArchiveTask).configureEach { preserveFileTimestamps = false; reproducibleFileOrder = true }
+    dependencies {
+        testImplementation platform('org.junit:junit-bom:5.11.4')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+    publishing {
+        publications {
+            if (project.name != 'jopt-gradle') {
+                mavenJava(MavenPublication) { from components.java }
+            }
+            withType(MavenPublication).configureEach {
+                pom {
+                    name = project.name
+                    description = 'Conservative Java performance analysis and build-time optimization'
+                    url = 'https://github.com/lemadane/JOpt'
+                    licenses { license { name = 'Apache License, Version 2.0'; url = 'https://www.apache.org/licenses/LICENSE-2.0.txt' } }
+                    developers { developer { id = 'lemadane'; name = 'lemadane' } }
+                    scm { connection = 'scm:git:https://github.com/lemadane/JOpt.git'; url = 'https://github.com/lemadane/JOpt' }
+                }
+            }
+        }
+        repositories {
+            maven {
+                name = 'release'
+                def remote = providers.environmentVariable('JOPT_REPOSITORY_URL').orNull
+                url = remote ?: layout.buildDirectory.dir('staging').get().asFile.toURI().toString()
+                if (remote) credentials {
+                    username = providers.environmentVariable('JOPT_REPOSITORY_USER').orNull
+                    password = providers.environmentVariable('JOPT_REPOSITORY_PASSWORD').orNull
+                }
+            }
+        }
+    }
+    signing {
+        def key = providers.environmentVariable('JOPT_SIGNING_KEY').orNull
+        if (key) { useInMemoryPgpKeys(key, providers.environmentVariable('JOPT_SIGNING_PASSWORD').orNull); sign publishing.publications }
+    }
+}
+tasks.register('joptBenchmark') { dependsOn ':jopt-benchmarks:jmh' }
+tasks.register('joptAnalyze') { group = 'verification'; description = 'Analyze the bundled Java example'; dependsOn ':jopt-examples:joptAnalyze' }
+tasks.register('joptReport') { group = 'verification'; description = 'Generate reports for the bundled Java example'; dependsOn 'joptAnalyze' }

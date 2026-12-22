@@ -1,0 +1,11 @@
+plugins { id 'java'; id 'io.github.lemadane.jopt' }
+repositories { mavenCentral() }
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+dependencies {
+    compileOnly 'io.github.lemadane:jopt-annotations:0.1.0-SNAPSHOT'
+    implementation 'org.springframework.boot:spring-boot-starter:4.2.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+test { useJUnitPlatform(); systemProperty 'jopt.test.mode', providers.gradleProperty('joptMode').getOrElse('SAFE') }
+jopt { mode = providers.gradleProperty('joptMode').getOrElse('SAFE') }

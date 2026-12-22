@@ -1,0 +1,12 @@
+rootProject.name = 'jopt'
+include 'jopt-annotations'
+include 'jopt-core'
+include 'jopt-compiler'
+include 'jopt-optimizer'
+include 'jopt-runtime'
+include 'jopt-profiler'
+include 'jopt-gradle'
+include 'jopt-benchmarks'
+include 'jopt-examples'
+
+if (providers.gradleProperty('experimentalVector').isPresent()) include 'jopt-vector'

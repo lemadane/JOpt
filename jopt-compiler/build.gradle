@@ -1,0 +1,2 @@
+dependencies { implementation project(':jopt-core') }
+dependencies { testImplementation project(':jopt-core') }

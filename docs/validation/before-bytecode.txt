@@ -1,0 +1,51 @@
+Compiled from "Work.java"
+public final class bench.safe.Work {
+  public bench.safe.Work();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+    LineNumberTable:
+      line 2: 0
+    LocalVariableTable:
+      Start  Length  Slot  Name   Signature
+          0       5     0  this   Lbench/safe/Work;
+
+  public static long sum(long[]);
+    Code:
+       0: lconst_0
+       1: lstore_1
+       2: aload_0
+       3: astore_3
+       4: aload_3
+       5: arraylength
+       6: istore        4
+       8: iconst_0
+       9: istore        5
+      11: iload         5
+      13: iload         4
+      15: if_icmpge     39
+      18: aload_3
+      19: iload         5
+      21: laload
+      22: lstore        6
+      24: lload_1
+      25: lload         6
+      27: lconst_0
+      28: ladd
+      29: lconst_1
+      30: lmul
+      31: ladd
+      32: lstore_1
+      33: iinc          5, 1
+      36: goto          11
+      39: lload_1
+      40: lreturn
+    LineNumberTable:
+      line 3: 0
+    LocalVariableTable:
+      Start  Length  Slot  Name   Signature
+         24       9     6     v   J
+          0      41     0 values   [J
+          2      39     1 result   J
+}

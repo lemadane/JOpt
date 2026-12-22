@@ -1,0 +1,5 @@
+// Explicitly opt-in: JDK 21 incubator ABI, kept out of the default dependency graph.
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['--add-modules', 'jdk.incubator.vector'] }
+tasks.withType(Test).configureEach { jvmArgs '--add-modules', 'jdk.incubator.vector' }
+tasks.withType(Javadoc).configureEach { options.addStringOption('-add-modules', 'jdk.incubator.vector') }
