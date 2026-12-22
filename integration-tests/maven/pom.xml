@@ -4,7 +4,7 @@
   <properties><maven.compiler.release>21</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding><jopt.version>0.1.0-SNAPSHOT</jopt.version></properties>
   <dependencies><dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.11.4</version><scope>test</scope></dependency></dependencies>
   <build><plugins>
-    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version>
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.16.0</version>
       <configuration>
         <annotationProcessorPaths><path><groupId>io.github.lemadane</groupId><artifactId>jopt-compiler</artifactId><version>${jopt.version}</version></path></annotationProcessorPaths>
         <compilerArgs><arg>-Xplugin:JOpt mode=SAFE</arg></compilerArgs>
