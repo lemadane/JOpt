@@ -33,8 +33,8 @@ to Java 21; standalone/compiler/Maven and other Gradle consumers use the selecte
 
 ## Coverage matrix
 
-The suite contains 30 top-level cases: seven compiler, eight optimizer, four
-runtime/profiler/SIMD, and eleven build-tool/artifact cases. Each case may exercise
+The suite contains 32 top-level cases: seven compiler, eight optimizer, four
+runtime/profiler/SIMD, eleven build-tool/artifact cases, and two optional AI workflow cases. Each case may exercise
 multiple configurations or inputs.
 
 | Public surface | End-to-end evidence |
@@ -61,6 +61,7 @@ multiple configurations or inputs.
 | Maven | Clean/repeated builds, SAFE/ANALYZE/DISABLED copies, invalid mode failure, Surefire results and final JAR/resource execution |
 | Publication artifacts | Sources/Javadoc JARs, Java 21 class-file versions, POM coordinates/license/SCM and runtime JAR contents |
 | Benchmark command | JMH smoke run executes all four real variants and verifies transformed fixture bytes and complete result records |
+| Optional AI workflow | Real javac report → offline review/patch → manual application in a disposable fixture → recompilation/execution; explanations for all eight rules |
 
 The suite covers the implemented public use cases and documented rejection paths.
 It is not proof of equivalence for every Java program or coverage of roadmap features
@@ -72,8 +73,8 @@ performance runs remain documented separately in [benchmarks.md](benchmarks.md).
 
 ## Results and debugging
 
-Local validation on 2026-12-22 (Linux, Amazon Corretto) completed with preparation
-enabled and no suite filter:
+Local validation on 2026-12-22 (Linux, Amazon Corretto), before adding the two AI
+cases, completed with preparation enabled and no suite filter:
 
 | Selected JDK | Passed | Failed | Skipped | E2E duration |
 |---|---:|---:|---:|---:|
@@ -84,6 +85,12 @@ Both runs used JDK 21 for the optional SIMD module and the pinned Spring fixture
 Evidence directories are `java-21-20261222T091311680808Z` and
 `java-25-20261222T092345769313Z` under `build/reports/e2e/`. These are local results;
 the updated GitHub Actions workflow has not been run remotely in this session.
+
+After adding AI assistance, focused `--suite ai` runs with preparation enabled passed
+2/2 cases on each JDK (21.0.9 and 25.0.2), with no skips. Their evidence directories
+are `java-21-20261222T100200912344Z` and `java-25-20261222T100348206122Z`.
+All 17 separate offline Python contract tests also passed. These focused runs are
+not a claim that the expanded 32-case suite was rerun in full.
 
 Each invocation creates:
 
@@ -108,6 +115,8 @@ Focused reruns are available after a successful preparation:
 ```sh
 python3 scripts/e2e_test.py --skip-build --suite optimizer
 python3 scripts/e2e_test.py --skip-build --suite build-tools --filter annotation_processors
+python3 scripts/e2e_test.py --suite ai
+python3 -m unittest discover -s scripts/tests -v
 ```
 
 `--suite` can be repeated. Subset runs record their scope and must not be presented
@@ -116,3 +125,7 @@ switching toolchains without rebuilding. The normal command rebuilds prerequisit
 CI runs the full suite on Java 21 and 25 and uploads the reports and command logs.
 It invokes Python directly rather than launching a nested root Gradle build from
 inside a Gradle task.
+
+The AI cases use saved model proposals and never contact a remote model. Separate
+Python contract tests cover the Responses API through a loopback HTTP server and
+require no API secrets. See [AI assistance](ai-assistance.md) for the workflow and limits.

@@ -18,6 +18,7 @@ from e2e.compiler import CompilerE2E
 from e2e.optimizer import OptimizerE2E
 from e2e.runtime import RuntimeE2E
 from e2e.build_tools import BuildToolsE2E
+from e2e.ai import AIE2E
 
 
 def major_version(home):
@@ -111,7 +112,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--java-home", help="JDK used by public CLI, consumer and Maven tests; defaults to JAVA_HOME")
     parser.add_argument("--vector-java-home", help="JDK 21 for the isolated incubator API")
-    parser.add_argument("--suite", action="append", choices=("compiler", "optimizer", "runtime", "build-tools"), help="Select a subset; default is all suites")
+    parser.add_argument("--suite", action="append", choices=("compiler", "optimizer", "runtime", "build-tools", "ai"), help="Select a subset; default is all suites")
     parser.add_argument("--filter", default="", help="Run only test IDs containing this text")
     parser.add_argument("--skip-build", action="store_true", help="Use existing artifacts; only for focused reruns after a successful preparation")
     options = parser.parse_args()
@@ -126,7 +127,7 @@ def main():
     context.filter = options.filter
     context.build_skipped = options.skip_build
     support.CONTEXT = context
-    scope = options.suite or ["compiler", "optimizer", "runtime", "build-tools"]
+    scope = options.suite or ["compiler", "optimizer", "runtime", "build-tools", "ai"]
     print(f"JOpt E2E: Java {major}; reports: {context.reports}", flush=True)
     if not options.skip_build:
         print("Building artifacts, running unit tests and installing test tooling to Maven Local...", flush=True)
@@ -138,7 +139,7 @@ def main():
                                      "seconds": time.monotonic() - started, "detail": str(error)}], scope)
             print(str(error), file=sys.stderr)
             return 1
-    classes = {"compiler": CompilerE2E, "optimizer": OptimizerE2E, "runtime": RuntimeE2E, "build-tools": BuildToolsE2E}
+    classes = {"compiler": CompilerE2E, "optimizer": OptimizerE2E, "runtime": RuntimeE2E, "build-tools": BuildToolsE2E, "ai": AIE2E}
     suite = unittest.TestSuite()
     for group in scope:
         for test in unittest.defaultTestLoader.loadTestsFromTestCase(classes[group]):

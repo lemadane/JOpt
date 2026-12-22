@@ -10,6 +10,7 @@
 * Optional JDK 21 Vector API module, excluded from default builds.
 * Differential tests, JMH fixtures, documentation and release preparation.
 * Black-box E2E suite for compiler/CLI/runtime/build-tool consumers, CI XML/JSON reports, and Java 21/25 CI execution.
+* Optional AI review CLI: local source bundles, Responses API explanations, validated patch proposals, stale-source checks, offline fixtures and contract tests.
 
 Advanced source transformations and whole-program analyses remain unimplemented.
 No remote artifacts or releases have been published.

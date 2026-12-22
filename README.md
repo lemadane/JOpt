@@ -47,10 +47,44 @@ JDK/compiler and class-file versions require validation and potentially an ASM u
 * **Explicit runtime tools:** primitive `IntArrayList`, bounded `JOpt.parallelSum`,
   scalar `JOptVector.multiply`, plus a separately enabled experimental SIMD module.
 * **Profiling:** offline JFR event counts, with no recording enabled automatically.
+* **Optional AI assistance:** explain compiler findings and propose source patches
+  through a separate developer CLI. Suggestions require review; no changes are applied automatically.
 
 There are no third-party dependencies in the annotation/runtime/profiler modules.
 ASM belongs to build tooling only. Merely using the javac plugin adds no application
 runtime code. No resource-allocation or speedup claims follow from a diagnostic.
+
+## Optional AI-assisted review
+
+Start with [AI.md](AI.md) for project context, the review workflow, and guidance for
+AI assistants working with JOpt.
+
+Use Python 3.10+ to prepare a local bundle from a compiler JSON report:
+
+```sh
+./gradlew joptReport
+python3 scripts/jopt_ai.py prepare --project . \
+  --report jopt-examples/build/reports/jopt/analysis.json \
+  --output build/ai-bundle.json
+```
+
+Inspect the bundle: it contains the findings and **complete referenced Java files**.
+Preparation makes no network request. To request explanations and proposed edits,
+set `OPENAI_API_KEY` and `JOPT_AI_MODEL` in your environment, then run:
+
+```sh
+python3 scripts/jopt_ai.py suggest --bundle build/ai-bundle.json --output build/ai-review
+python3 scripts/jopt_ai.py check --bundle build/ai-bundle.json --project .
+git apply --check build/ai-review/changes.patch
+```
+
+`suggest` sends the selected bundle to the OpenAI Responses API by default and writes
+`review.md`, `suggestions.json`, and `changes.patch`. It never applies the patch or
+executes model-suggested commands. An explanation may propose no edit; in that case
+the patch is empty and the `git apply` check is unnecessary. Review any proposed
+changes, then run application tests and representative benchmarks before accepting them.
+AI is optional, separate from builds and application runtime, and does not certify
+correctness or speedups. [Setup, offline use, limits, and validation](docs/ai-assistance.md).
 
 ## Gradle integration
 
@@ -132,6 +166,7 @@ compiler transformations. The separate SIMD API has its own explicit module opt-
 * [Runtime utilities, SIMD and JFR](docs/runtime.md)
 * [Benchmark methodology and measured results](docs/benchmarks.md)
 * [End-to-end test coverage and running instructions](docs/e2e-testing.md)
+* [Optional AI explanations and patch proposals](docs/ai-assistance.md)
 * [Validation and implementation report](docs/implementation-report.md)
 * [Roadmap and ecosystem boundaries](docs/roadmap.md)
 * [Publication preparation](docs/releases.md)

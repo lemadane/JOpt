@@ -3,6 +3,8 @@
 Use JDK 21 and the checked-in wrapper. Run `./gradlew build`,
 `./gradlew build -PjavaVersion=25` and `python3 scripts/integration-test.py` sequentially.
 Run `python3 scripts/e2e_test.py` for the full external-consumer suite, including Maven.
+Run `python3 -m unittest discover -s scripts/tests -v` for the optional AI workflow's
+offline contracts. The E2E runner also includes `--suite ai`; neither needs API credentials.
 See docs/e2e-testing.md for coverage, JDK selection and focused reruns. Optional SIMD uses
 `./gradlew -PexperimentalVector :jopt-vector:build`.
 

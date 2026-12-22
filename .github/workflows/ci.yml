@@ -22,6 +22,8 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
       - uses: gradle/actions/setup-gradle@v4
+      - name: Optional AI workflow contracts (offline)
+        run: python3 -m unittest discover -s scripts/tests -v
       - name: Build, unit tests and end-to-end consumers
         run: python3 scripts/e2e_test.py --java-home "$JAVA_HOME"
       - uses: actions/upload-artifact@v4
