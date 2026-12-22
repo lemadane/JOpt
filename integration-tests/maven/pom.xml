@@ -15,7 +15,7 @@
         <configuration><target><delete dir="${project.build.directory}/jopt-classes"/></target></configuration>
       </execution></executions>
     </plugin>
-    <plugin><groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.5.0</version>
+    <plugin><groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.8.0</version>
       <dependencies><dependency><groupId>io.github.lemadane</groupId><artifactId>jopt-optimizer</artifactId><version>${jopt.version}</version></dependency></dependencies>
       <executions><execution><id>jopt</id><phase>process-classes</phase><goals><goal>java</goal></goals>
         <configuration><mainClass>io.github.lemadane.jopt.optimizer.OptimizerCli</mainClass><includePluginDependencies>true</includePluginDependencies><includeProjectDependencies>false</includeProjectDependencies>
