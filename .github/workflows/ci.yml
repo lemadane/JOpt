@@ -13,25 +13,24 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: |
-            21
-            ${{ matrix.java }}
+          java-version: '21'
+      - name: Remember the JDK 21 installation for SIMD
+        run: echo "JAVA21_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        if: matrix.java != '21'
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew build -PjavaVersion=${{ matrix.java }} --no-daemon
-      - if: matrix.java == '21'
-        run: ./gradlew -PexperimentalVector :jopt-vector:build --no-daemon
-      - if: matrix.java == '21'
-        run: python3 scripts/integration-test.py
-      - if: matrix.java == '21'
-        run: |
-          ./gradlew :jopt-annotations:publishToMavenLocal :jopt-core:publishToMavenLocal :jopt-compiler:publishToMavenLocal :jopt-optimizer:publishToMavenLocal
-          mvn -B -f integration-tests/maven/pom.xml clean verify
+      - name: Build, unit tests and end-to-end consumers
+        run: python3 scripts/e2e_test.py --java-home "$JAVA_HOME"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: validation-java-${{ matrix.java }}
           path: |
             **/build/reports/
+            build/reports/e2e/
             integration-tests/maven/target/surefire-reports/
   dependency-review:
     if: github.event_name == 'pull_request'

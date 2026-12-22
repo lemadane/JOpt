@@ -70,6 +70,10 @@ mvn -B -f integration-tests/maven/pom.xml clean verify
 mvn -B -f integration-tests/maven/pom.xml verify
 ```
 
+The fixture accepts `-Djopt.mode=SAFE`, `ANALYZE` or `DISABLED`; EXPERIMENTAL
+fails visibly. The full external-consumer suite is `python3 scripts/e2e_test.py`;
+see [the E2E matrix](e2e-testing.md).
+
 The compiler plugin loads JOpt through `annotationProcessorPaths`. The process-classes
 phase clears its derived output then invokes the optimizer through exec-maven-plugin's
 own dependencies. Surefire and the JAR plugin explicitly consume `target/jopt-classes`.

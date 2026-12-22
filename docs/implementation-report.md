@@ -27,6 +27,14 @@ The CPU/memory utilities are combined into `jopt-runtime`; there is no redundant
 Maven Mojo module. JBorrow and Concur integration are documented boundaries, not
 unverified third-party adapters. Nothing was remotely published or released.
 
+## Expanded end-to-end coverage
+
+A subsequent E2E suite now exercises packaged artifacts and independent consumer
+processes across compiler, optimizer, runtime, SIMD, JFR, Gradle, Maven, Spring and
+benchmark entry points. See [the test matrix](e2e-testing.md) and the generated
+`build/reports/e2e` XML/JSON evidence. The initial unit-test counts below are separate
+from these E2E cases.
+
 ## Verification performed
 
 | Check | Result / scope |

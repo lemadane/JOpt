@@ -23,6 +23,7 @@ to locate JDK 21; this build does not silently download a JDK.
 ./gradlew joptAnalyze joptReport
 ./gradlew build -PjavaVersion=25
 python3 scripts/integration-test.py
+python3 scripts/e2e_test.py # full CLI, runtime and build-tool end-to-end suite
 ```
 
 The root analysis/report tasks analyze the bundled example; a consuming application
@@ -130,6 +131,7 @@ compiler transformations. The separate SIMD API has its own explicit module opt-
 * [Gradle, Maven, Spring Boot and CLI integration](docs/integration.md)
 * [Runtime utilities, SIMD and JFR](docs/runtime.md)
 * [Benchmark methodology and measured results](docs/benchmarks.md)
+* [End-to-end test coverage and running instructions](docs/e2e-testing.md)
 * [Validation and implementation report](docs/implementation-report.md)
 * [Roadmap and ecosystem boundaries](docs/roadmap.md)
 * [Publication preparation](docs/releases.md)

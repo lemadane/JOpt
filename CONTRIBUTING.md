@@ -2,7 +2,8 @@
 
 Use JDK 21 and the checked-in wrapper. Run `./gradlew build`,
 `./gradlew build -PjavaVersion=25` and `python3 scripts/integration-test.py` sequentially.
-Run the Maven fixture as described in docs/integration.md. Optional SIMD uses
+Run `python3 scripts/e2e_test.py` for the full external-consumer suite, including Maven.
+See docs/e2e-testing.md for coverage, JDK selection and focused reruns. Optional SIMD uses
 `./gradlew -PexperimentalVector :jopt-vector:build`.
 
 For each rule, provide a stable ID, descriptor, supported constructs, complete

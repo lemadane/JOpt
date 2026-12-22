@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Sequential integration checks: composite builds share this repository's outputs."""
 from pathlib import Path
-import os, subprocess, shutil, tempfile
+import os, subprocess, tempfile
 root=Path(__file__).resolve().parent.parent
 wrapper=str(root/'gradlew')
 fixture=root/'integration-tests/gradle'
 def run(*args):
+    if str(args[0]) == wrapper and os.environ.get('JOPT_JAVA_INSTALLATIONS'):
+        args = (*args, '-Porg.gradle.java.installations.paths=' + os.environ['JOPT_JAVA_INSTALLATIONS'])
     p=subprocess.run(args,cwd=root,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
     print(p.stdout,flush=True)
     if p.returncode: raise SystemExit(p.returncode)
