@@ -1,4 +1,4 @@
 plugins { id 'application' }
-dependencies { implementation project(':jopt-core'); implementation 'org.ow2.asm:asm-tree:9.9.1'; implementation 'org.ow2.asm:asm-util:9.9.1' }
+dependencies { implementation project(':jopt-core'); implementation 'org.ow2.asm:asm-tree:9.11.1'; implementation 'org.ow2.asm:asm-util:9.9.1' }
 application { mainClass = 'io.github.lemadane.jopt.optimizer.OptimizerCli' }
 dependencies { testImplementation project(':jopt-annotations') }
